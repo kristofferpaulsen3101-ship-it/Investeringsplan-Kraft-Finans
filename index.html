@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Investeringsplan – Kraft Finans</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --accent:#63b3ed;
+  --gold:#f6c90e;
+  --green:#68d391;
+  --red:#fc8181;
+  --text:#f0f4ff;
+  --muted:rgba(255,255,255,0.45);
+  --glass:rgba(255,255,255,0.07);
+  --glass-border:rgba(255,255,255,0.13);
+}
+html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,sans-serif;background:#000;color:var(--text);}
+
+/* ── Toolbar ── */
+#toolbar{
+  position:fixed;top:0;left:0;right:0;z-index:300;
+  background:rgba(0,0,0,0.6);backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,0.09);
+  padding:7px 18px;display:flex;align-items:center;gap:8px;
+  transition:opacity .3s;
+}
+#toolbar.hidden{opacity:0;pointer-events:none;}
+.tb-brand{color:rgba(255,255,255,0.55);font-size:12px;font-weight:700;letter-spacing:.4px;margin-right:auto;}
+.tb-counter{font-size:11px;color:var(--muted);padding:0 8px;}
+.tb-btn{
+  background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);
+  color:#fff;font-size:12px;font-weight:500;padding:5px 12px;border-radius:6px;
+  cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:5px;
+}
+.tb-btn:hover{background:rgba(255,255,255,0.2);}
+.tb-btn.active{background:var(--accent);border-color:var(--accent);}
+.tb-sep{width:1px;height:20px;background:rgba(255,255,255,0.15);margin:0 4px;}
+
+/* ── Slides ── */
+.slide-wrapper{position:fixed;inset:0;top:42px;z-index:1;}
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;transition:opacity .5s;overflow:hidden;
+}
+.slide.active{opacity:1;pointer-events:all;}
+
+/* ── Shared: photo bg + overlay ── */
+.slide-photo{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+.slide-overlay{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;}
+
+/* ── Navigation ── */
+.nav-arrow{
+  position:fixed;top:50%;transform:translateY(-50%);z-index:290;
+  width:42px;height:42px;border-radius:50%;
+  background:rgba(0,0,0,0.45);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,0.15);color:#fff;
+  font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .15s;
+}
+.nav-arrow:hover{background:rgba(255,255,255,0.15);}
+#nav-prev{left:16px;}
+#nav-next{right:16px;}
+
+#slide-tabs{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:300;
+  display:flex;gap:6px;align-items:center;
+  background:rgba(0,0,0,0.5);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,0.12);border-radius:30px;padding:8px 16px;
+}
+.slide-tab{
+  width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.28);
+  cursor:pointer;transition:background .2s, width .2s;
+}
+.slide-tab.active{background:#fff;width:22px;border-radius:4px;}
+
+/* ── Comment box ── */
+.comment-wrap{
+  position:absolute;bottom:55px;right:22px;width:240px;z-index:50;
+}
+.comment-box{
+  background:rgba(0,0,0,0.6);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.14);border-radius:10px;
+  padding:11px 13px;
+}
+.comment-label{font-size:9px;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:5px;}
+.comment-text{font-size:11px;line-height:1.6;color:rgba(255,255,255,0.7);min-height:36px;}
+
+/* ── Edit mode outlines ── */
+body.edit-mode [contenteditable]{
+  outline:1px dashed rgba(99,179,237,0.4);border-radius:3px;cursor:text;
+}
+body.edit-mode [contenteditable]:focus{
+  outline:1px solid var(--accent);background:rgba(99,179,237,0.06);
+}
+
+/* ══════════════════════════════
+   SLIDE 1 – COVER
+══════════════════════════════ */
+#s1-overlay{
+  background:linear-gradient(135deg,rgba(2,8,25,.72) 0%,rgba(4,12,35,.52) 45%,rgba(6,15,40,.42) 100%);
+}
+.s1-logo{position:absolute;top:16px;right:36px;z-index:10;font-size:13px;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.5px;}
+.s1-content{
+  position:relative;z-index:2;flex:1;display:flex;flex-direction:column;
+  justify-content:center;padding:65px 80px 80px;
+}
+.s1-eyebrow{font-size:11px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,.38);margin-bottom:18px;}
+.s1-client{
+  font-size:clamp(2.4rem,6vw,5rem);font-weight:900;line-height:1.05;
+  background:linear-gradient(135deg,#fff 0%,#b8d4f0 60%,#7eb8e8 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:14px;
+}
+.s1-amount-label{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.5px;margin-bottom:5px;}
+.s1-amount{font-size:clamp(1.8rem,4vw,3.2rem);font-weight:800;color:var(--gold);text-shadow:0 0 40px rgba(246,201,14,.3);}
+.s1-meta{margin-top:30px;display:flex;gap:24px;flex-wrap:wrap;}
+.s1-meta-item{font-size:12px;color:rgba(255,255,255,.45);}
+.s1-meta-item strong{color:rgba(255,255,255,.85);font-weight:600;}
+.s1-badge{
+  display:inline-flex;align-items:center;gap:6px;margin-top:28px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  border-radius:20px;padding:6px 14px;font-size:11px;color:rgba(255,255,255,.55);
+}
+
+/* ══════════════════════════════
+   SLIDE 2 – STRATEGI
+══════════════════════════════ */
+#s2-overlay{background:linear-gradient(140deg,rgba(3,8,22,.82) 0%,rgba(5,12,30,.68) 50%,rgba(4,10,26,.78) 100%);}
+.s2-content{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;padding:62px 64px 68px;gap:28px;}
+.slide-eyebrow{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.32);margin-bottom:6px;}
+.slide-heading{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;line-height:1.15;margin-bottom:0;}
+.s2-header{display:flex;flex-direction:column;}
+.s2-pillars{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;flex:1;align-items:stretch;}
+.pillar-card{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;
+  padding:20px 16px;display:flex;flex-direction:column;gap:10px;
+  transition:background .15s;
+}
+.pillar-card:hover{background:rgba(255,255,255,.1);}
+.pillar-icon{font-size:1.8rem;color:var(--accent);}
+.pillar-title{font-size:14px;font-weight:700;color:#fff;}
+.pillar-text{font-size:12px;line-height:1.6;color:rgba(255,255,255,.55);}
+.s2-banner{
+  background:linear-gradient(90deg,rgba(99,179,237,.15),rgba(99,179,237,.05));
+  border:1px solid rgba(99,179,237,.2);border-radius:10px;
+  padding:14px 20px;display:flex;align-items:center;gap:12px;
+}
+.s2-banner-icon{font-size:1.4rem;color:var(--accent);}
+.s2-banner-text{font-size:13px;color:rgba(255,255,255,.75);}
+.s2-banner-title{font-weight:700;color:#fff;margin-bottom:2px;font-size:14px;}
+
+/* ══════════════════════════════
+   SLIDE 3 – MANDAT
+══════════════════════════════ */
+#s3-overlay{background:linear-gradient(130deg,rgba(3,10,28,.80) 0%,rgba(5,14,36,.65) 50%,rgba(4,12,30,.75) 100%);}
+.s3-content{position:relative;z-index:2;flex:1;display:grid;grid-template-rows:auto 1fr;padding:62px 64px 68px;gap:24px;}
+.s3-body{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:start;}
+.mandate-text{
+  font-size:14px;line-height:1.85;color:rgba(255,255,255,.75);
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:20px;min-height:120px;
+}
+.mandate-specs{display:flex;flex-direction:column;gap:10px;}
+.spec-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.09);border-radius:10px;gap:12px;
+}
+.spec-key{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);}
+.spec-val{font-size:13px;font-weight:600;color:#fff;text-align:right;}
+.spec-val.gold{color:var(--gold);}
+.spec-val.green{color:var(--green);}
+
+/* ══════════════════════════════
+   SLIDE 4 – FORVALTNINGSFORSLAG
+══════════════════════════════ */
+#s4-overlay{background:linear-gradient(135deg,rgba(4,10,30,.78) 0%,rgba(6,14,40,.62) 45%,rgba(8,16,45,.70) 100%);}
+.s4-content{position:relative;z-index:2;flex:1;display:grid;grid-template-rows:auto 1fr;padding:62px 64px 68px;gap:20px;}
+.s4-header{display:flex;align-items:flex-end;justify-content:space-between;}
+.s4-total{text-align:right;}
+.s4-total-label{font-size:10px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px;}
+.s4-total-num{font-size:1.8rem;font-weight:900;color:var(--gold);}
+.s4-body{display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:start;min-height:0;}
+.s4-chart-wrap{position:relative;}
+.s4-chart-canvas{width:220px!important;height:220px!important;}
+.s4-chart-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.s4-chart-center-val{font-size:1.1rem;font-weight:800;color:#fff;}
+.s4-chart-center-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.ac-table{width:100%;border-collapse:collapse;}
+.ac-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:6px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08);}
+.ac-table th:not(:first-child){text-align:right;}
+.ac-table td{padding:10px 10px;font-size:13px;color:rgba(255,255,255,.85);border-bottom:1px solid rgba(255,255,255,.05);}
+.ac-table td:not(:first-child){text-align:right;}
+.ac-table tr:last-child td{border-bottom:none;font-weight:700;color:#fff;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;}
+.ac-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px;flex-shrink:0;}
+.ac-name{display:flex;align-items:center;}
+.ac-subname{font-size:11px;color:var(--muted);margin-top:1px;}
+.risk-bar{display:flex;gap:2px;justify-content:flex-end;}
+.risk-pip{width:7px;height:7px;border-radius:1px;background:rgba(255,255,255,.15);}
+.risk-pip.on{background:var(--accent);}
+.s4-comment{position:absolute;bottom:14px;left:64px;right:22px;
+  display:flex;gap:10px;align-items:flex-start;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;
+  font-size:12px;color:rgba(255,255,255,.65);line-height:1.6;max-height:90px;overflow:hidden;
+}
+.s4-add-btn{
+  display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  color:rgba(255,255,255,.7);font-size:11px;padding:5px 12px;border-radius:6px;cursor:pointer;
+}
+.s4-add-btn:hover{background:rgba(255,255,255,.14);}
+
+/* ══════════════════════════════
+   SLIDE 5 – DETALJERT FONDSOVERSIKT
+══════════════════════════════ */
+#s5-overlay{background:linear-gradient(130deg,rgba(2,6,20,.85) 0%,rgba(4,10,28,.72) 50%,rgba(5,12,30,.80) 100%);}
+.s5-content{position:relative;z-index:2;flex:1;display:grid;grid-template-rows:auto 1fr auto;padding:62px 64px 58px;gap:16px;}
+.s5-table-wrap{overflow-y:auto;max-height:100%;}
+.fund-table{width:100%;border-collapse:collapse;font-size:12px;}
+.fund-table th{
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--muted);padding:8px 10px;text-align:left;
+  border-bottom:1px solid rgba(255,255,255,.1);position:sticky;top:0;
+  background:rgba(5,12,30,.9);backdrop-filter:blur(8px);
+}
+.fund-table th:not(:first-child){text-align:right;}
+.fund-table td{padding:9px 10px;color:rgba(255,255,255,.82);border-bottom:1px solid rgba(255,255,255,.05);}
+.fund-table td:not(:first-child){text-align:right;}
+.fund-table tr:hover td{background:rgba(255,255,255,.04);}
+.fund-table tfoot td{font-weight:700;color:#fff;border-top:1px solid rgba(255,255,255,.12);border-bottom:none;padding-top:11px;}
+.fund-type-tag{
+  display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;
+  background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);
+}
+.ret-pos{color:#68d391;}
+.ret-neg{color:#fc8181;}
+.s5-actions{display:flex;gap:8px;}
+
+/* ══════════════════════════════
+   SLIDE 6 – GEO & NØKKELTALL
+══════════════════════════════ */
+#s6-overlay{background:linear-gradient(135deg,rgba(2,8,22,.80) 0%,rgba(4,14,35,.65) 50%,rgba(6,20,40,.72) 100%);}
+.s6-content{position:relative;z-index:2;flex:1;display:grid;grid-template-rows:auto 1fr;padding:62px 64px 68px;gap:20px;}
+.s6-body{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;}
+.glass-panel{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px;
+}
+.panel-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:14px;}
+.geo-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.geo-name{font-size:12px;color:rgba(255,255,255,.8);width:130px;flex-shrink:0;font-weight:500;}
+.geo-track{flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+.geo-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),#4299e1);}
+.geo-pct{font-size:11px;color:var(--muted);width:36px;text-align:right;}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.metric-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:14px;}
+.metric-val{font-size:1.5rem;font-weight:800;color:#fff;}
+.metric-lbl{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+.metric-sub{font-size:10px;color:rgba(255,255,255,.3);margin-top:1px;}
+.s6-chart-wrap{display:flex;align-items:center;gap:16px;margin-bottom:14px;}
+.s6-chart-canvas{width:110px!important;height:110px!important;flex-shrink:0;}
+.s6-legend{display:flex;flex-direction:column;gap:5px;}
+.s6-legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:rgba(255,255,255,.7);}
+.s6-legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ══════════════════════════════
+   SLIDE 7 – OPPSUMMERING
+══════════════════════════════ */
+#s7-overlay{background:linear-gradient(135deg,rgba(2,6,20,.78) 0%,rgba(4,10,28,.62) 50%,rgba(5,14,32,.72) 100%);}
+.s7-content{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:1.4fr 1fr;gap:36px;padding:62px 64px 68px;align-items:start;}
+.s7-summary-text{
+  font-size:13px;line-height:1.9;color:rgba(255,255,255,.75);
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  border-radius:14px;padding:22px;min-height:200px;
+}
+.s7-right{display:flex;flex-direction:column;gap:16px;}
+.advisor-card{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);
+  border-radius:14px;padding:22px;
+}
+.advisor-name{font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:4px;}
+.advisor-title{font-size:12px;color:var(--accent);font-weight:600;margin-bottom:2px;}
+.advisor-cred{font-size:11px;color:var(--muted);margin-bottom:14px;}
+.advisor-contact{display:flex;flex-direction:column;gap:7px;}
+.advisor-contact-item{font-size:12px;color:rgba(255,255,255,.65);display:flex;align-items:center;gap:7px;}
+.advisor-contact-item i{color:var(--accent);}
+.disclaimer{
+  font-size:10px;line-height:1.6;color:rgba(255,255,255,.3);
+  background:rgba(0,0,0,.3);border-radius:8px;padding:12px 14px;
+}
+.s7-kpi-row{display:flex;gap:10px;}
+.s7-kpi{
+  flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);
+  border-radius:10px;padding:12px;text-align:center;
+}
+.s7-kpi-val{font-size:1.2rem;font-weight:800;color:var(--gold);}
+.s7-kpi-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:2px;}
+
+/* ── Modals ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);
+  z-index:500;display:none;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex;}
+.modal-box{
+  background:#0d1a2e;border:1px solid rgba(255,255,255,.15);border-radius:16px;
+  width:min(600px,92vw);max-height:88vh;overflow-y:auto;padding:26px 28px;
+}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;}
+.modal-close{background:none;border:none;color:rgba(255,255,255,.45);font-size:20px;cursor:pointer;}
+label.fl{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.4px;margin-bottom:4px;}
+.inp{
+  width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:8px;padding:8px 12px;color:#fff;font-size:13px;font-family:inherit;
+}
+.inp:focus{outline:none;border-color:var(--accent);background:rgba(99,179,237,.07);}
+select.inp option{background:#0d1a2e;color:#fff;}
+textarea.inp{resize:vertical;min-height:70px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;}
+.mb{margin-bottom:12px;}
+.save-btn{
+  background:var(--accent);border:none;color:#fff;font-size:13px;font-weight:700;
+  padding:9px 22px;border-radius:8px;cursor:pointer;width:100%;margin-top:6px;
+}
+.save-btn:hover{background:#4299e1;}
+.del-btn{
+  background:rgba(252,129,129,.12);border:1px solid rgba(252,129,129,.3);
+  color:#fc8181;font-size:12px;padding:5px 12px;border-radius:6px;cursor:pointer;
+}
+.del-btn:hover{background:rgba(252,129,129,.2);}
+
+/* ── Print ── */
+@media print{
+  #toolbar,#slide-tabs,.nav-arrow,.comment-wrap .no-print{display:none!important;}
+  html,body{overflow:visible!important;height:auto!important;}
+  .slide-wrapper{position:static!important;}
+  .slide{position:relative!important;opacity:1!important;pointer-events:all!important;page-break-after:always;height:100vh;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ TOOLBAR ═══ -->
+<div id="toolbar">
+  <span class="tb-brand">KRAFT FINANS AS</span>
+  <span class="tb-counter" id="tb-counter">1 / 7</span>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" id="btn-edit" onclick="toggleEdit()"><i class="bi bi-pencil"></i> Redigér</button>
+  <button class="tb-btn" id="btn-present" onclick="togglePresent()"><i class="bi bi-play-circle"></i> Presenter</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="openClientModal()"><i class="bi bi-person-gear"></i> Klientinfo</button>
+  <button class="tb-btn" onclick="window.print()"><i class="bi bi-file-earmark-pdf"></i> Skriv ut</button>
+</div>
+
+<div class="slide-wrapper">
+
+<!-- ═══════════════ SLIDE 1 – FORSIDE ═══════════════ -->
+<div class="slide active" id="slide-1">
+  <img class="slide-photo" src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1920&q=85&fit=crop" alt="">
+  <div class="slide-overlay" id="s1-overlay"></div>
+  <div class="s1-logo">KRAFT FINANS AS</div>
+  <div class="s1-content">
+    <div class="s1-eyebrow" contenteditable="true" id="s1-eyebrow">Utkast forvaltningstilbud</div>
+    <div class="s1-client" contenteditable="true" id="s1-client">Tako Holding AS</div>
+    <div class="s1-amount-label" contenteditable="true" id="s1-amount-label">Foreslått forvaltningsbeløp</div>
+    <div class="s1-amount" contenteditable="true" id="s1-amount">kr 6 000 000</div>
+    <div class="s1-meta">
+      <div class="s1-meta-item">Rådgiver: <strong contenteditable="true" id="s1-advisor">Kristoffer Paulsen</strong></div>
+      <div class="s1-meta-item">Selskap: <strong contenteditable="true" id="s1-company">Kraft Finans AS</strong></div>
+      <div class="s1-meta-item">Risikoprofil: <strong contenteditable="true" id="s1-risk">Høy</strong></div>
+      <div class="s1-meta-item">Tidshorisont: <strong contenteditable="true" id="s1-horizon">Langsiktig</strong></div>
+      <div class="s1-meta-item">Dato: <strong id="s1-date"></strong></div>
+    </div>
+    <div class="s1-badge"><i class="bi bi-shield-check"></i> Konfidensielt dokument</div>
+  </div>
+  <div class="comment-wrap">
+    <div class="comment-box">
+      <div class="comment-label">Kommentar</div>
+      <div class="comment-text" contenteditable="true" id="comment-1">Legg til kommentar her…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 2 – STRATEGI ═══════════════ -->
+<div class="slide" id="slide-2">
+  <img class="slide-photo" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=85&fit=crop" alt="">
+  <div class="slide-overlay" id="s2-overlay"></div>
+  <div class="s2-content">
+    <div class="s2-header">
+      <div class="slide-eyebrow" contenteditable="true">Vår filosofi</div>
+      <div class="slide-heading" contenteditable="true">Porteføljen trenger en strategi</div>
+    </div>
+    <div class="s2-pillars" id="s2-pillars">
+      <!-- rendered by JS -->
+    </div>
+    <div class="s2-banner">
+      <div class="s2-banner-icon"><i class="bi bi-eye"></i></div>
+      <div>
+        <div class="s2-banner-title" contenteditable="true">Vi passer på</div>
+        <div class="s2-banner-text" contenteditable="true" id="s2-banner-text">Vi overvåker, følger opp, og justerer dine plasseringer underveis for å skape best mulig avkastning. Vi tar kontakt når endringer er påkrevd.</div>
+      </div>
+    </div>
+  </div>
+  <div class="comment-wrap">
+    <div class="comment-box">
+      <div class="comment-label">Kommentar</div>
+      <div class="comment-text" contenteditable="true" id="comment-2">Legg til kommentar her…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 3 – BAKGRUNN & MANDAT ═══════════════ -->
+<div class="slide" id="slide-3">
+  <img class="slide-photo" src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1920&q=85&fit=crop" alt="">
+  <div class="slide-overlay" id="s3-overlay"></div>
+  <div class="s3-content">
+    <div>
+      <div class="slide-eyebrow" contenteditable="true">Bakgrunn</div>
+      <div class="slide-heading" contenteditable="true">Porteføljemandat</div>
+    </div>
+    <div class="s3-body">
+      <div>
+        <div class="mandate-text" contenteditable="true" id="s3-mandate-text">Ut i fra våre samtaler forstår jeg det slik at du har en del overskuddslikviditet i selskapet som du søker god forvaltning av. Jeg ønsker med dette å komme med et tilbud på forvaltning etter avtale.
+
+Jeg har lagt til grunn at midlene skal forvaltes på en hensiktsmessig og betryggende måte ut fra hensyn til sikkerhet, risikospredning, likviditet og avkastning.</div>
+      </div>
+      <div class="mandate-specs" id="mandate-specs">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+  </div>
+  <div class="comment-wrap">
+    <div class="comment-box">
+      <div class="comment-label">Kommentar</div>
+      <div class="comment-text" contenteditable="true" id="comment-3">Legg til kommentar her…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 4 – FORVALTNINGSFORSLAG ═══════════════ -->
+<div class="slide" id="slide-4">
+  <img class="slide-photo" src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1920&q=85&fit=crop" alt="">
+  <div class="slide-overlay" id="s4-overlay"></div>
+  <div class="s4-content">
+    <div class="s4-header">
+      <div>
+        <div class="slide-eyebrow" contenteditable="true">Portefølje</div>
+        <div class="slide-heading" contenteditable="true">Forvaltningsforslag finansportefølje</div>
+      </div>
+      <div class="s4-total">
+        <div class="s4-total-label">Totalt beløp</div>
+        <div class="s4-total-num" id="s4-total-num">kr 6 000 000</div>
+      </div>
+    </div>
+    <div class="s4-body">
+      <div class="s4-chart-wrap">
+        <canvas class="s4-chart-canvas" id="s4-chart"></canvas>
+        <div class="s4-chart-center">
+          <div class="s4-chart-center-val" id="s4-chart-center-val">6M</div>
+          <div class="s4-chart-center-lbl">NOK</div>
+        </div>
+      </div>
+      <div>
+        <table class="ac-table" id="ac-table">
+          <thead>
+            <tr>
+              <th>Aktivaklasse</th>
+              <th>Beløp</th>
+              <th>Andel</th>
+              <th>Risiko</th>
+              <th>Avk. 2025</th>
+              <th>Avk. 2024</th>
+              <th>Avk. 2023</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="ac-tbody"></tbody>
+          <tfoot id="ac-tfoot"></tfoot>
+        </table>
+        <button class="s4-add-btn" onclick="openACModal()"><i class="bi bi-plus"></i> Legg til aktivaklasse</button>
+      </div>
+    </div>
+  </div>
+  <div class="comment-wrap">
+    <div class="comment-box">
+      <div class="comment-label">Kommentar</div>
+      <div class="comment-text" contenteditable="true" id="comment-4">Basert på samtaler med deg sender jeg et tilbud på forvaltning. Jeg har satt opp en diversifisert finansportefølje bestående av ulike investeringsklasser som inkluderer både korte renter, lange renter og aksjer.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 5 – DETALJERT FONDSOVERSIKT ═══════════════ -->
+<div class="slide" id="slide-5">
+  <img class="slide-photo" src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1920&q=85&fit=crop" alt="">
+  <div class="slide-overlay" id="s5-overlay"></div>
+  <div class="s5-content">
+    <div>
+      <div class="slide-eyebrow" contenteditable="true">Fondssammensetning</div>
+      <div class="slide-heading" contenteditable="true">Forvaltningsforslag finansportefølje, detaljert</div>
+    </div>
+    <div class="s5-table-wrap">
+      <table class="fund-table">
+        <thead>
+          <tr>
+            <th>Fond</th>
+            <th>Beløp</th>
+            <th>Andel</th>
+            <th>Type</th>
+            <th>Risiko</th>
+            <th>Avk. 2025</th>
+            <th>Avk. 2024</th>
+            <th>Avk. 2023</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="fund-tbody"></tbody>
+        <tfoot id="fund-tfoot"></tfoot>
+      </table>
+    </div>
+    <div class="s5-actions">
+      <button class="s4-add-btn" onclick="openFundModal()"><i class="bi bi-plus"></i> Legg til fond</button>
+    </div>
+  </div>
+  <div class="comment-wrap">
+    <div class="comment-box">
+      <div class="comment-label">Kommentar</div>
+      <div class="comment-text" contenteditable="true" id="comment-5">Dette er en sammensatt portefølje av det vi mener er de beste fondene i Norge i dag. Porteføljen vil påregnes å endre seg med tiden.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 6 – GEOGRAFISK EKSPONERING ═══════════════ -->
+<div class="slide" id="slide-6">
+  <img class="slide-photo" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=85&fit=crop" alt="">
+  <div class="slide-overlay" id="s6-overlay"></div>
+  <div class="s6-content">
+    <div>
+      <div class="slide-eyebrow" contenteditable="true">Porteføljeoversikt</div>
+      <div class="slide-heading" contenteditable="true">Geografisk eksponering &amp; nøkkeltall</div>
+    </div>
+    <div class="s6-body">
+      <!-- Left: Geo -->
+      <div class="glass-panel">
+        <div class="panel-title">Geografisk fordeling</div>
+        <div class="s6-chart-wrap">
+          <canvas class="s6-chart-canvas" id="s6-chart"></canvas>
+          <div class="s6-legend" id="s6-legend"></div>
+        </div>
+        <div id="s6-geo-bars"></div>
+      </div>
+      <!-- Right: Metrics -->
+      <div>
+        <div class="glass-panel" style="margin-bottom:12px;">
+          <div class="panel-title">Nøkkeltall – total portefølje</div>
+          <div class="metric-grid" id="s6-metrics"></div>
+        </div>
+        <div class="glass-panel">
+          <div class="panel-title">Fordeling per aktivaklasse</div>
+          <div id="s6-asset-bars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="comment-wrap">
+    <div class="comment-box">
+      <div class="comment-label">Kommentar</div>
+      <div class="comment-text" contenteditable="true" id="comment-6">Legg til kommentar her…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SLIDE 7 – OPPSUMMERING ═══════════════ -->
+<div class="slide" id="slide-7">
+  <img class="slide-photo" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920&q=85&fit=crop" alt="">
+  <div class="slide-overlay" id="s7-overlay"></div>
+  <div class="s7-content">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div>
+        <div class="slide-eyebrow" contenteditable="true">Avslutning</div>
+        <div class="slide-heading" contenteditable="true" style="margin-bottom:16px;">Oppsummering</div>
+      </div>
+      <div class="s7-kpi-row" id="s7-kpis"></div>
+      <div class="s7-summary-text" contenteditable="true" id="s7-summary">Overskuddskapital plassert i bank medfører forventet negativ realrente etter at man hensyntar inflasjon. Det er derfor fornuftig å se på andre investeringsformer for å bevare verdi av overskuddskapital over tid og øke den.
+
+Jeg anbefaler i dette forslag en tredelt finansportefølje som gir grunnlag for antatt høyere avkastning på selskapets overskuddslikviditet.
+
+Foreslått portefølje har daglig likviditet og ingen bindingstid. Endelig investeringsdokumenter med alle vilkår vil utarbeides innen plassering til områdning og beslutning.</div>
+    </div>
+    <div class="s7-right">
+      <div class="advisor-card">
+        <div class="advisor-name" contenteditable="true" id="s7-advisor-name">Kristoffer Paulsen</div>
+        <div class="advisor-title" contenteditable="true" id="s7-advisor-title">Rådgiver // Formuesforvalter</div>
+        <div class="advisor-cred" contenteditable="true" id="s7-advisor-cred">Autorisert Finansiell Rådgiver AFR</div>
+        <div class="advisor-contact">
+          <div class="advisor-contact-item"><i class="bi bi-telephone"></i> <span contenteditable="true" id="s7-phone">45 00 00 00</span></div>
+          <div class="advisor-contact-item"><i class="bi bi-envelope"></i> <span contenteditable="true" id="s7-email">kristoffer@kraftfinans.no</span></div>
+          <div class="advisor-contact-item"><i class="bi bi-globe"></i> www.kraftfinans.no</div>
+        </div>
+      </div>
+      <div class="disclaimer" contenteditable="true">Dette dokumentet kan inneholde anbefalinger og synspunkter på markedet. Kunden må selv vurdere risikoen involvert. Kraft Finans kan ikke garantere noe bestemt utfall av eventuelle plasseringer. Historisk avkastning er ingen garanti for fremtidig avkastning.</div>
+    </div>
+  </div>
+  <div class="comment-wrap">
+    <div class="comment-box">
+      <div class="comment-label">Kommentar</div>
+      <div class="comment-text" contenteditable="true" id="comment-7">Legg til kommentar her…</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /slide-wrapper -->
+
+<!-- ═══ NAVIGATION ═══ -->
+<button class="nav-arrow" id="nav-prev" onclick="goSlide(-1)"><i class="bi bi-chevron-left"></i></button>
+<button class="nav-arrow" id="nav-next" onclick="goSlide(1)"><i class="bi bi-chevron-right"></i></button>
+<div id="slide-tabs">
+  <div class="slide-tab active" onclick="setSlide(0)" title="Forside"></div>
+  <div class="slide-tab" onclick="setSlide(1)" title="Strategi"></div>
+  <div class="slide-tab" onclick="setSlide(2)" title="Mandat"></div>
+  <div class="slide-tab" onclick="setSlide(3)" title="Forvaltningsforslag"></div>
+  <div class="slide-tab" onclick="setSlide(4)" title="Detaljert fondsoversikt"></div>
+  <div class="slide-tab" onclick="setSlide(5)" title="Geografisk eksponering"></div>
+  <div class="slide-tab" onclick="setSlide(6)" title="Oppsummering"></div>
+</div>
+
+<!-- ═══ MODAL: KLIENTINFO ═══ -->
+<div class="modal-overlay" id="client-modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span><i class="bi bi-person-gear" style="margin-right:8px"></i>Klientinformasjon</span>
+      <button class="modal-close" onclick="closeClientModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="g2 mb"><div><label class="fl">Klientnavn *</label><input type="text" class="inp" id="cm-name" placeholder="Tako Holding AS"></div>
+    <div><label class="fl">Beløp (kr) *</label><input type="number" class="inp" id="cm-amount" placeholder="6000000"></div></div>
+    <div class="g2 mb"><div><label class="fl">Rådgiver</label><input type="text" class="inp" id="cm-advisor" placeholder="Kristoffer Paulsen"></div>
+    <div><label class="fl">Risikoprofil</label><input type="text" class="inp" id="cm-risk" placeholder="Høy"></div></div>
+    <div class="g2 mb"><div><label class="fl">Tidshorisont</label><input type="text" class="inp" id="cm-horizon" placeholder="Langsiktig"></div>
+    <div><label class="fl">Forvaltningskostnad</label><input type="text" class="inp" id="cm-cost" placeholder="1,25 % p.a."></div></div>
+    <div class="g2 mb"><div><label class="fl">Avkastningsmål</label><input type="text" class="inp" id="cm-goal" placeholder="8-11 % p.a."></div>
+    <div><label class="fl">Likviditet</label><input type="text" class="inp" id="cm-liquidity" placeholder="Daglig, 4-6 virkedager"></div></div>
+    <div class="mb"><label class="fl">Rådgiverens telefon</label><input type="text" class="inp" id="cm-phone" placeholder="45 00 00 00"></div>
+    <div class="mb"><label class="fl">Rådgiverens e-post</label><input type="text" class="inp" id="cm-email" placeholder="navn@kraftfinans.no"></div>
+    <button class="save-btn" onclick="saveClientModal()">Lagre</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL: AKTIVAKLASSE ═══ -->
+<div class="modal-overlay" id="ac-modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span id="acm-title"><i class="bi bi-plus-circle" style="margin-right:8px"></i>Aktivaklasse</span>
+      <button class="modal-close" onclick="closeACModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="g2 mb"><div><label class="fl">Navn *</label><input type="text" class="inp" id="acm-name" placeholder="Aksjer"></div>
+    <div><label class="fl">Undernavn</label><input type="text" class="inp" id="acm-subname" placeholder="Aksjefond"></div></div>
+    <div class="g2 mb"><div><label class="fl">Beløp (kr) *</label><input type="number" class="inp" id="acm-amount" placeholder="2000000"></div>
+    <div><label class="fl">Type</label><input type="text" class="inp" id="acm-type" placeholder="Aksjefond"></div></div>
+    <div class="g3 mb">
+      <div><label class="fl">Risiko (1-7)</label><input type="number" class="inp" id="acm-risk" min="1" max="7" placeholder="4"></div>
+      <div><label class="fl">Avk. 2025 (%)</label><input type="number" class="inp" id="acm-r2025" step="0.01" placeholder="15.80"></div>
+      <div><label class="fl">Avk. 2024 (%)</label><input type="number" class="inp" id="acm-r2024" step="0.01" placeholder="28.76"></div>
+    </div>
+    <div class="mb"><label class="fl">Avk. 2023 (%)</label><input type="number" class="inp" id="acm-r2023" step="0.01" placeholder="24.99"></div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="save-btn" onclick="saveACModal()" style="flex:1">Lagre</button>
+      <button class="del-btn" id="acm-del-btn" onclick="deleteAC()" style="display:none">Slett</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: FOND ═══ -->
+<div class="modal-overlay" id="fund-modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span id="fm-title"><i class="bi bi-plus-circle" style="margin-right:8px"></i>Fond / aksje</span>
+      <button class="modal-close" onclick="closeFundModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="g2 mb"><div><label class="fl">Navn *</label><input type="text" class="inp" id="fm-name" placeholder="Kraft High Yield"></div>
+    <div><label class="fl">Type</label><input type="text" class="inp" id="fm-type" placeholder="Pengemarkedsfond"></div></div>
+    <div class="g3 mb">
+      <div><label class="fl">Beløp (kr) *</label><input type="number" class="inp" id="fm-amount" placeholder="750000"></div>
+      <div><label class="fl">Risiko (1-7)</label><input type="number" class="inp" id="fm-risk" min="1" max="7" placeholder="2"></div>
+      <div><label class="fl">Avk. 2025 (%)</label><input type="number" class="inp" id="fm-r2025" step="0.01" placeholder="5.76"></div>
+    </div>
+    <div class="g2 mb"><div><label class="fl">Avk. 2024 (%)</label><input type="number" class="inp" id="fm-r2024" step="0.01" placeholder="6.11"></div>
+    <div><label class="fl">Avk. 2023 (%)</label><input type="number" class="inp" id="fm-r2023" step="0.01" placeholder="6.36"></div></div>
+    <div class="mb">
+      <label class="fl">Geografisk eksponering (region: prosent, kommaseparert)</label>
+      <input type="text" class="inp" id="fm-geo" placeholder="Norge: 40, Norden: 40, Europa: 20">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="save-btn" onclick="saveFundModal()" style="flex:1">Lagre</button>
+      <button class="del-btn" id="fm-del-btn" onclick="deleteFund()" style="display:none">Slett</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA MODEL
+// ═══════════════════════════════════════════════════
+const STORAGE_KEY = 'kf_plan_v3';
+
+const AC_COLORS = ['#63b3ed','#68d391','#f6c90e','#fc8181','#b794f4','#76e4f7','#fbb6ce'];
+const GEO_COLORS = ['#63b3ed','#68d391','#f6c90e','#fc8181','#b794f4','#76e4f7','#fbb6ce','#f6ad55'];
+
+let D = {
+  client: {
+    name: 'Tako Holding AS', amount: 6000000,
+    advisor: 'Kristoffer Paulsen', company: 'Kraft Finans AS',
+    risk: 'Høy', horizon: 'Langsiktig',
+    goal: '8-11 % p.a.', cost: '1,25 % porteføljekostnad',
+    liquidity: 'Daglig, 4-6 virkedager',
+    phone: '45 00 00 00', email: 'kristoffer@kraftfinans.no'
+  },
+  comments: ['','','','','','',''],
+  strategy: [
+    {icon:'bi-layers',         title:'Sammensetning',           text:'Oppbygning mellom ulike plasseringer og aktivaklasser. Aksjer, korte renter, lange renter m.m.'},
+    {icon:'bi-hourglass-split',title:'Tidshorisont',            text:'Rentes-renteeffekten blir stor underveis. «Time in the market, beats timing the market» – Warren Buffett.'},
+    {icon:'bi-shield-check',   title:'Diversifisering',         text:'Hvilken risiko er fornuftig å ta sammenlignet med forventet avkastning? Hva passer dere?'},
+    {icon:'bi-arrow-repeat',   title:'Rebalansering',           text:'Aktiv forvaltning og rebalansering gir meravkastning og stabilitet i porteføljen.'},
+    {icon:'bi-graph-up',       title:'Rapportering',            text:'Sømløst og enkelt. Følg plasseringene i Norges beste finansapp, hjemmesiden og tilsendte rapporter.'},
+  ],
+  asset_classes: [
+    {id:1, name:'Private Equity', subname:'Argentum',               amount:1000000, type:'Unoterte selskap',   risk:7, ret2025:22,    ret2024:22,    ret2023:22},
+    {id:2, name:'Lange renter',   subname:'Nordiske obligasjonsfond',amount:3000000, type:'Obligasjonsfond',    risk:2, ret2025:10.73, ret2024:13.54, ret2023:8.68},
+    {id:3, name:'Aksjer',         subname:'Aksjefond',              amount:2000000, type:'Aksjefond',          risk:4, ret2025:15.80, ret2024:28.76, ret2023:24.99},
+  ],
+  funds: [
+    {id:1, name:'Kraft High Yield',          amount:750000, type:'Pengemarkedsfond',         risk:1, ret2025:5.76,  ret2024:6.11,  ret2023:6.36,  geo:{Norge:40,Norden:40,Europa:20}},
+    {id:2, name:'Kraft Corporate Bonds',     amount:750000, type:'Pengemarkedsfond',         risk:2, ret2025:5.34,  ret2024:5.29,  ret2023:7.39,  geo:{Norden:60,Europa:40}},
+    {id:3, name:'First Global Focus',        amount:750000, type:'Aksjefond, globalt',       risk:4, ret2025:33.01, ret2024:22.46, ret2023:21.42, geo:{USA:60,Europa:20,Asia:20}},
+    {id:4, name:'DNB Teknologi',             amount:750000, type:'Aksjefond, teknologi',     risk:4, ret2025:23.94, ret2024:40.12, ret2023:47.04, geo:{USA:80,Asia:20}},
+    {id:5, name:'Sparebank1 Utbytte',        amount:750000, type:'Aksjefond, Norge utbytte', risk:4, ret2025:21.57, ret2024:16.44, ret2023:13.24, geo:{Norge:100}},
+    {id:6, name:'Fondsfinans Norden Utbytte',amount:750000, type:'Aksjefond, Norden',        risk:4, ret2025:16.13, ret2024:19.40, ret2023:24.94, geo:{Norden:100}},
+    {id:7, name:'Fidelity Emerging Markets', amount:750000, type:'Aksjefond, fremvoksende',  risk:4, ret2025:37.32, ret2024:4.42,  ret2023:7.20,  geo:{Asia:60,'Latin-Amerika':20,Afrika:20}},
+    {id:8, name:'Delphi Global',             amount:750000, type:'Aksjefond, globalt',       risk:4, ret2025:13.17, ret2024:44.08, ret2023:27.06, geo:{USA:50,Europa:30,Asia:20}},
+  ]
+};
+
+let _nextACId = 10, _nextFundId = 20;
+let _editingACId = null, _editingFundId = null;
+let _s4Chart = null, _s6Chart = null;
+
+// ── Load / Save ──────────────────────────────────────
+function loadData(){
+  try{const s=localStorage.getItem(STORAGE_KEY);if(s){const p=JSON.parse(s);if(p.client)D=p;}}catch(e){}
+}
+function saveData(){
+  // persist editable text back into D
+  D.comments = [1,2,3,4,5,6,7].map(i=>(document.getElementById('comment-'+i)||{}).innerText||'');
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(D));}catch(e){}
+}
+
+// ── Slide navigation ─────────────────────────────────
+let _cur = 0;
+const SLIDE_COUNT = 7;
+
+function setSlide(n){
+  document.querySelectorAll('.slide').forEach((s,i)=>{
+    s.classList.toggle('active',i===n);
+  });
+  document.querySelectorAll('.slide-tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+  document.getElementById('tb-counter').textContent = (n+1)+' / '+SLIDE_COUNT;
+  document.getElementById('nav-prev').style.opacity = n===0?'0.25':'1';
+  document.getElementById('nav-next').style.opacity = n===SLIDE_COUNT-1?'0.25':'1';
+  _cur = n;
+  // Render charts when relevant slide becomes visible
+  if(n===3) setTimeout(renderS4Chart, 50);
+  if(n===5) setTimeout(()=>renderS6(), 50);
+}
+function goSlide(d){setSlide(Math.max(0,Math.min(SLIDE_COUNT-1,_cur+d)));}
+
+document.addEventListener('keydown',e=>{
+  if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||document.activeElement.isContentEditable) return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') goSlide(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') goSlide(-1);
+});
+
+// ── Edit / Present mode ──────────────────────────────
+let _editMode = false;
+function toggleEdit(){
+  _editMode = !_editMode;
+  document.body.classList.toggle('edit-mode',_editMode);
+  document.getElementById('btn-edit').classList.toggle('active',_editMode);
+  if(!_editMode) saveData();
+}
+function togglePresent(){
+  document.getElementById('toolbar').classList.toggle('hidden');
+  document.getElementById('slide-tabs').classList.toggle('hidden');
+  document.querySelectorAll('.nav-arrow').forEach(a=>a.classList.toggle('hidden'));
+  document.getElementById('btn-present').classList.toggle('active');
+}
+
+// ── Utilities ────────────────────────────────────────
+const fmt = n => 'kr ' + Math.round(n).toLocaleString('nb-NO');
+const fmtPct = n => (n==null?'–':(n>=0?'+':'')+n.toFixed(2)+'%');
+const retClass = n => n==null?'':n>=0?'ret-pos':'ret-neg';
+
+function riskPips(risk){
+  let h='<div class="risk-bar">';
+  for(let i=1;i<=7;i++) h+=`<div class="risk-pip${i<=risk?' on':''}"></div>`;
+  return h+'</div>';
+}
+
+function totalAmount(){
+  return D.funds.reduce((s,f)=>s+f.amount,0);
+}
+
+function weightedAvg(key){
+  const total = totalAmount();
+  if(total===0) return null;
+  let sum = 0, w = 0;
+  D.funds.forEach(f=>{ if(f[key]!=null){sum+=f[key]*f.amount;w+=f.amount;} });
+  return w>0 ? sum/w : null;
+}
+
+function aggregateGeo(){
+  const total = totalAmount();
+  const geo = {};
+  D.funds.forEach(f=>{
+    const w = f.amount/total;
+    Object.entries(f.geo||{}).forEach(([r,p])=>{
+      geo[r] = (geo[r]||0) + p*w;
+    });
+  });
+  return Object.entries(geo).sort((a,b)=>b[1]-a[1]);
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ══════════════════════════════════════════════════════
+
+// Slide 1 – date
+function renderS1(){
+  document.getElementById('s1-date').textContent = new Date().toLocaleDateString('nb-NO',{day:'2-digit',month:'long',year:'numeric'});
+}
+
+// Slide 2 – strategy pillars
+function renderS2(){
+  const el = document.getElementById('s2-pillars');
+  el.innerHTML = D.strategy.map((p,i)=>`
+    <div class="pillar-card">
+      <div class="pillar-icon"><i class="bi ${p.icon}"></i></div>
+      <div class="pillar-title" contenteditable="true" onblur="D.strategy[${i}].title=this.innerText;saveData()">${p.title}</div>
+      <div class="pillar-text" contenteditable="true" onblur="D.strategy[${i}].text=this.innerText;saveData()">${p.text}</div>
+    </div>
+  `).join('');
+}
+
+// Slide 3 – mandate specs
+function renderS3(){
+  const c = D.client;
+  const specs = [
+    {key:'Porteføljemandat',     val:fmt(c.amount),    cls:'gold'},
+    {key:'Tidsperspektiv',       val:c.horizon,         cls:''},
+    {key:'Risikomandat',         val:c.risk+' risikoprofil', cls:''},
+    {key:'Forvaltningskostnad',  val:c.cost,            cls:''},
+    {key:'Likviditet',           val:c.liquidity,       cls:''},
+    {key:'Avkastningsmål',       val:c.goal,            cls:'green'},
+  ];
+  document.getElementById('mandate-specs').innerHTML = specs.map(s=>`
+    <div class="spec-row">
+      <span class="spec-key">${s.key}</span>
+      <span class="spec-val ${s.cls}">${s.val}</span>
+    </div>
+  `).join('');
+}
+
+// Slide 4 – asset class table + chart
+function renderS4(){
+  const total = D.asset_classes.reduce((s,a)=>s+a.amount,0);
+  document.getElementById('s4-total-num').textContent = fmt(total);
+  document.getElementById('s4-chart-center-val').textContent = total>=1e6 ? (total/1e6).toFixed(1)+'M' : (total/1e3).toFixed(0)+'K';
+
+  const tbody = document.getElementById('ac-tbody');
+  tbody.innerHTML = D.asset_classes.map((ac,i)=>`
+    <tr>
+      <td>
+        <div class="ac-name"><span class="ac-dot" style="background:${AC_COLORS[i%AC_COLORS.length]}"></span>
+        <div><div>${ac.name}</div><div class="ac-subname">${ac.subname||''}</div></div></div>
+      </td>
+      <td>${fmt(ac.amount)}</td>
+      <td>${total>0?(ac.amount/total*100).toFixed(1)+'%':'–'}</td>
+      <td>${riskPips(ac.risk)}</td>
+      <td class="${retClass(ac.ret2025)}">${fmtPct(ac.ret2025)}</td>
+      <td class="${retClass(ac.ret2024)}">${fmtPct(ac.ret2024)}</td>
+      <td class="${retClass(ac.ret2023)}">${fmtPct(ac.ret2023)}</td>
+      <td><button class="del-btn" style="padding:3px 8px;font-size:10px" onclick="openACModal(${ac.id})"><i class="bi bi-pencil"></i></button></td>
+    </tr>
+  `).join('');
+
+  const tot2025 = D.asset_classes.reduce((s,a)=>s+a.amount,0)>0
+    ? D.asset_classes.reduce((s,a)=>s+a.ret2025*a.amount,0)/total : null;
+  const tot2024 = D.asset_classes.reduce((s,a)=>s+a.amount,0)>0
+    ? D.asset_classes.reduce((s,a)=>s+a.ret2024*a.amount,0)/total : null;
+  const tot2023 = D.asset_classes.reduce((s,a)=>s+a.amount,0)>0
+    ? D.asset_classes.reduce((s,a)=>s+a.ret2023*a.amount,0)/total : null;
+
+  document.getElementById('ac-tfoot').innerHTML = `
+    <tr>
+      <td>Sum</td>
+      <td>${fmt(total)}</td>
+      <td>100 %</td>
+      <td>${riskPips(Math.round(D.asset_classes.reduce((s,a)=>s+a.risk*a.amount,0)/Math.max(total,1)))}</td>
+      <td class="${retClass(tot2025)}">${fmtPct(tot2025)}</td>
+      <td class="${retClass(tot2024)}">${fmtPct(tot2024)}</td>
+      <td class="${retClass(tot2023)}">${fmtPct(tot2023)}</td>
+      <td></td>
+    </tr>`;
+  renderS4Chart();
+}
+
+function renderS4Chart(){
+  const ctx = document.getElementById('s4-chart');
+  if(!ctx) return;
+  if(_s4Chart){_s4Chart.destroy();_s4Chart=null;}
+  const labels = D.asset_classes.map(a=>a.name);
+  const data = D.asset_classes.map(a=>a.amount);
+  const colors = D.asset_classes.map((_,i)=>AC_COLORS[i%AC_COLORS.length]);
+  _s4Chart = new Chart(ctx, {
+    type:'doughnut',
+    data:{labels,datasets:[{data,backgroundColor:colors,borderColor:'rgba(255,255,255,0.08)',borderWidth:2,hoverOffset:6}]},
+    options:{responsive:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}}}
+  });
+}
+
+// Slide 5 – fund table
+function renderS5(){
+  const total = totalAmount();
+  const tbody = document.getElementById('fund-tbody');
+  tbody.innerHTML = D.funds.map(f=>`
+    <tr>
+      <td style="font-weight:600">${f.name}</td>
+      <td>${fmt(f.amount)}</td>
+      <td>${total>0?(f.amount/total*100).toFixed(1)+'%':'–'}</td>
+      <td><span class="fund-type-tag">${f.type}</span></td>
+      <td>${riskPips(f.risk)}</td>
+      <td class="${retClass(f.ret2025)}">${fmtPct(f.ret2025)}</td>
+      <td class="${retClass(f.ret2024)}">${fmtPct(f.ret2024)}</td>
+      <td class="${retClass(f.ret2023)}">${fmtPct(f.ret2023)}</td>
+      <td><button class="del-btn" style="padding:3px 8px;font-size:10px" onclick="openFundModal(${f.id})"><i class="bi bi-pencil"></i></button></td>
+    </tr>
+  `).join('');
+
+  const w25=weightedAvg('ret2025'),w24=weightedAvg('ret2024'),w23=weightedAvg('ret2023');
+  document.getElementById('fund-tfoot').innerHTML = `
+    <tr>
+      <td>Sum / veid snitt</td>
+      <td>${fmt(total)}</td>
+      <td>100 %</td>
+      <td></td>
+      <td></td>
+      <td class="${retClass(w25)}">${fmtPct(w25)}</td>
+      <td class="${retClass(w24)}">${fmtPct(w24)}</td>
+      <td class="${retClass(w23)}">${fmtPct(w23)}</td>
+      <td></td>
+    </tr>`;
+}
+
+// Slide 6 – geo + metrics + asset bars
+function renderS6(){
+  const geoData = aggregateGeo();
+  // Geo bars
+  const barsEl = document.getElementById('s6-geo-bars');
+  barsEl.innerHTML = geoData.slice(0,8).map(([r,p])=>`
+    <div class="geo-row">
+      <div class="geo-name">${r}</div>
+      <div class="geo-track"><div class="geo-fill" style="width:${Math.min(p,100).toFixed(1)}%"></div></div>
+      <div class="geo-pct">${p.toFixed(0)}%</div>
+    </div>
+  `).join('');
+
+  // Legend
+  const legEl = document.getElementById('s6-legend');
+  legEl.innerHTML = geoData.slice(0,6).map(([r,p],i)=>`
+    <div class="s6-legend-item"><span class="s6-legend-dot" style="background:${GEO_COLORS[i%GEO_COLORS.length]}"></span>${r} ${p.toFixed(0)}%</div>
+  `).join('');
+
+  // Metrics
+  const w25=weightedAvg('ret2025'),w24=weightedAvg('ret2024');
+  const avgRisk = totalAmount()>0 ? D.funds.reduce((s,f)=>s+f.risk*f.amount,0)/totalAmount() : 0;
+  const metrics = [
+    {val: w25!=null?fmtPct(w25):'–', lbl:'Avkastning 2025', sub:'Veid gjennomsnitt'},
+    {val: w24!=null?fmtPct(w24):'–', lbl:'Avkastning 2024', sub:'Veid gjennomsnitt'},
+    {val: avgRisk.toFixed(1)+'/7',    lbl:'Gjennomsnittlig risiko', sub:'Veid'},
+    {val: fmt(totalAmount()),          lbl:'Total porteføljeverdi', sub:'NOK'},
+  ];
+  document.getElementById('s6-metrics').innerHTML = metrics.map(m=>`
+    <div class="metric-card">
+      <div class="metric-val">${m.val}</div>
+      <div class="metric-lbl">${m.lbl}</div>
+      <div class="metric-sub">${m.sub}</div>
+    </div>
+  `).join('');
+
+  // Asset class bars
+  const acTotal = D.asset_classes.reduce((s,a)=>s+a.amount,0);
+  document.getElementById('s6-asset-bars').innerHTML = D.asset_classes.map((ac,i)=>`
+    <div class="geo-row">
+      <div class="geo-name" style="color:${AC_COLORS[i%AC_COLORS.length]}">${ac.name}</div>
+      <div class="geo-track"><div class="geo-fill" style="width:${acTotal>0?(ac.amount/acTotal*100).toFixed(1):0}%;background:${AC_COLORS[i%AC_COLORS.length]}"></div></div>
+      <div class="geo-pct">${acTotal>0?(ac.amount/acTotal*100).toFixed(0):'–'}%</div>
+    </div>
+  `).join('');
+
+  renderS6Chart(geoData);
+}
+
+function renderS6Chart(geoData){
+  const ctx = document.getElementById('s6-chart');
+  if(!ctx) return;
+  if(_s6Chart){_s6Chart.destroy();_s6Chart=null;}
+  const data = geoData.slice(0,6);
+  _s6Chart = new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels: data.map(([r])=>r),
+      datasets:[{data:data.map(([,p])=>p),backgroundColor:GEO_COLORS.slice(0,data.length),borderColor:'rgba(255,255,255,0.08)',borderWidth:2}]
+    },
+    options:{responsive:false,cutout:'60%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw.toFixed(1)+'%'}}}}
+  });
+}
+
+// Slide 7 – summary KPIs
+function renderS7(){
+  const w25=weightedAvg('ret2025');
+  const total=totalAmount();
+  const kpis=[
+    {val:fmt(total), lbl:'Forvaltet beløp'},
+    {val:D.funds.length+' fond', lbl:'Plasseringer'},
+    {val:w25!=null?fmtPct(w25):'–', lbl:'Avkastning 2025'},
+    {val:D.client.cost, lbl:'Kostnad'},
+  ];
+  document.getElementById('s7-kpis').innerHTML = kpis.map(k=>`
+    <div class="s7-kpi">
+      <div class="s7-kpi-val">${k.val}</div>
+      <div class="s7-kpi-lbl">${k.lbl}</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════════════
+
+// Client modal
+function openClientModal(){
+  const c=D.client;
+  document.getElementById('cm-name').value=c.name;
+  document.getElementById('cm-amount').value=c.amount;
+  document.getElementById('cm-advisor').value=c.advisor;
+  document.getElementById('cm-risk').value=c.risk;
+  document.getElementById('cm-horizon').value=c.horizon;
+  document.getElementById('cm-cost').value=c.cost;
+  document.getElementById('cm-goal').value=c.goal;
+  document.getElementById('cm-liquidity').value=c.liquidity;
+  document.getElementById('cm-phone').value=c.phone||'';
+  document.getElementById('cm-email').value=c.email||'';
+  document.getElementById('client-modal').classList.add('open');
+}
+function closeClientModal(){document.getElementById('client-modal').classList.remove('open');}
+function saveClientModal(){
+  const c=D.client;
+  c.name=document.getElementById('cm-name').value||c.name;
+  c.amount=parseFloat(document.getElementById('cm-amount').value)||c.amount;
+  c.advisor=document.getElementById('cm-advisor').value;
+  c.risk=document.getElementById('cm-risk').value;
+  c.horizon=document.getElementById('cm-horizon').value;
+  c.cost=document.getElementById('cm-cost').value;
+  c.goal=document.getElementById('cm-goal').value;
+  c.liquidity=document.getElementById('cm-liquidity').value;
+  c.phone=document.getElementById('cm-phone').value;
+  c.email=document.getElementById('cm-email').value;
+  // Update slide 1 fields
+  document.getElementById('s1-client').innerText=c.name;
+  document.getElementById('s1-amount').innerText=fmt(c.amount);
+  document.getElementById('s1-advisor').innerText=c.advisor;
+  document.getElementById('s1-risk').innerText=c.risk;
+  document.getElementById('s1-horizon').innerText=c.horizon;
+  document.getElementById('s7-advisor-name').innerText=c.advisor;
+  document.getElementById('s7-phone').innerText=c.phone;
+  document.getElementById('s7-email').innerText=c.email;
+  renderS3(); renderS7();
+  saveData(); closeClientModal();
+}
+
+// Asset class modal
+function openACModal(id){
+  _editingACId = id||null;
+  const del=document.getElementById('acm-del-btn');
+  if(id){
+    const ac=D.asset_classes.find(a=>a.id===id);
+    if(!ac) return;
+    document.getElementById('acm-title').innerHTML='<i class="bi bi-pencil" style="margin-right:8px"></i>Rediger aktivaklasse';
+    document.getElementById('acm-name').value=ac.name;
+    document.getElementById('acm-subname').value=ac.subname||'';
+    document.getElementById('acm-amount').value=ac.amount;
+    document.getElementById('acm-type').value=ac.type||'';
+    document.getElementById('acm-risk').value=ac.risk;
+    document.getElementById('acm-r2025').value=ac.ret2025||'';
+    document.getElementById('acm-r2024').value=ac.ret2024||'';
+    document.getElementById('acm-r2023').value=ac.ret2023||'';
+    del.style.display='inline-flex';
+  } else {
+    document.getElementById('acm-title').innerHTML='<i class="bi bi-plus-circle" style="margin-right:8px"></i>Legg til aktivaklasse';
+    ['acm-name','acm-subname','acm-amount','acm-type','acm-risk','acm-r2025','acm-r2024','acm-r2023'].forEach(id=>document.getElementById(id).value='');
+    del.style.display='none';
+  }
+  document.getElementById('ac-modal').classList.add('open');
+}
+function closeACModal(){document.getElementById('ac-modal').classList.remove('open');}
+function saveACModal(){
+  const name=document.getElementById('acm-name').value.trim();
+  if(!name) return alert('Navn er påkrevd');
+  const obj={
+    id:_editingACId||_nextACId++,
+    name, subname:document.getElementById('acm-subname').value,
+    amount:parseFloat(document.getElementById('acm-amount').value)||0,
+    type:document.getElementById('acm-type').value,
+    risk:parseInt(document.getElementById('acm-risk').value)||1,
+    ret2025:parseFloat(document.getElementById('acm-r2025').value)||0,
+    ret2024:parseFloat(document.getElementById('acm-r2024').value)||0,
+    ret2023:parseFloat(document.getElementById('acm-r2023').value)||0,
+  };
+  if(_editingACId){
+    const idx=D.asset_classes.findIndex(a=>a.id===_editingACId);
+    if(idx>=0) D.asset_classes[idx]=obj;
+  } else {
+    D.asset_classes.push(obj);
+  }
+  renderS4(); saveData(); closeACModal();
+}
+function deleteAC(){
+  if(!_editingACId) return;
+  D.asset_classes=D.asset_classes.filter(a=>a.id!==_editingACId);
+  renderS4(); saveData(); closeACModal();
+}
+
+// Fund modal
+function openFundModal(id){
+  _editingFundId = id||null;
+  const del=document.getElementById('fm-del-btn');
+  if(id){
+    const f=D.funds.find(f=>f.id===id);
+    if(!f) return;
+    document.getElementById('fm-title').innerHTML='<i class="bi bi-pencil" style="margin-right:8px"></i>Rediger fond';
+    document.getElementById('fm-name').value=f.name;
+    document.getElementById('fm-type').value=f.type||'';
+    document.getElementById('fm-amount').value=f.amount;
+    document.getElementById('fm-risk').value=f.risk;
+    document.getElementById('fm-r2025').value=f.ret2025||'';
+    document.getElementById('fm-r2024').value=f.ret2024||'';
+    document.getElementById('fm-r2023').value=f.ret2023||'';
+    document.getElementById('fm-geo').value=Object.entries(f.geo||{}).map(([r,p])=>r+': '+p).join(', ');
+    del.style.display='inline-flex';
+  } else {
+    document.getElementById('fm-title').innerHTML='<i class="bi bi-plus-circle" style="margin-right:8px"></i>Legg til fond / aksje';
+    ['fm-name','fm-type','fm-amount','fm-risk','fm-r2025','fm-r2024','fm-r2023','fm-geo'].forEach(id=>document.getElementById(id).value='');
+    del.style.display='none';
+  }
+  document.getElementById('fund-modal').classList.add('open');
+}
+function closeFundModal(){document.getElementById('fund-modal').classList.remove('open');}
+function saveFundModal(){
+  const name=document.getElementById('fm-name').value.trim();
+  if(!name) return alert('Navn er påkrevd');
+  // Parse geo
+  const geoStr=document.getElementById('fm-geo').value;
+  const geo={};
+  geoStr.split(',').forEach(part=>{
+    const [r,p]=part.split(':').map(s=>s.trim());
+    if(r&&p&&!isNaN(p)) geo[r]=parseFloat(p);
+  });
+  const obj={
+    id:_editingFundId||_nextFundId++,
+    name, type:document.getElementById('fm-type').value,
+    amount:parseFloat(document.getElementById('fm-amount').value)||0,
+    risk:parseInt(document.getElementById('fm-risk').value)||1,
+    ret2025:parseFloat(document.getElementById('fm-r2025').value)||0,
+    ret2024:parseFloat(document.getElementById('fm-r2024').value)||0,
+    ret2023:parseFloat(document.getElementById('fm-r2023').value)||0,
+    geo
+  };
+  if(_editingFundId){
+    const idx=D.funds.findIndex(f=>f.id===_editingFundId);
+    if(idx>=0) D.funds[idx]=obj;
+  } else {
+    D.funds.push(obj);
+  }
+  renderS5(); renderS6(); renderS7(); saveData(); closeFundModal();
+}
+function deleteFund(){
+  if(!_editingFundId) return;
+  D.funds=D.funds.filter(f=>f.id!==_editingFundId);
+  renderS5(); renderS6(); renderS7(); saveData(); closeFundModal();
+}
+
+// Close modal on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+function init(){
+  loadData();
+  try{renderS1();}catch(e){console.warn('renderS1',e);}
+  try{renderS2();}catch(e){console.warn('renderS2',e);}
+  try{renderS3();}catch(e){console.warn('renderS3',e);}
+  try{renderS4();}catch(e){console.warn('renderS4',e);}
+  try{renderS5();}catch(e){console.warn('renderS5',e);}
+  try{renderS6();}catch(e){console.warn('renderS6',e);}
+  try{renderS7();}catch(e){console.warn('renderS7',e);}
+  setSlide(0);
+
+  // Auto-save contenteditable on blur
+  document.querySelectorAll('[contenteditable]').forEach(el=>{
+    el.addEventListener('blur',()=>saveData());
+  });
+}
+
+init();
+</script>
+</body>
+</html>
